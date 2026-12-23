@@ -1,5 +1,8 @@
 # Production website and package delivery goal
 
+This is a historical first-release goal, not current operational guidance. Its original token-based
+publishing requirements have been superseded by npm trusted publishing with provenance.
+
 ## Objective
 
 Prepare `mazey-ui` for its first public release with a production-ready package build and a

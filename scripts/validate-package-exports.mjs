@@ -100,11 +100,15 @@ for (const file of requiredFiles.filter((file) => file.endsWith(".map"))) {
 const cache = mkdtempSync(path.join(tmpdir(), "mazey-ui-pack-"));
 try {
   // Use the shell to support npm.cmd on Windows; keep paths out of shell text.
-  const [ packed ] = JSON.parse(execSync("npm pack --dry-run --ignore-scripts --json", {
+  const result = JSON.parse(execSync("npm pack --dry-run --ignore-scripts --json", {
     cwd: root,
     encoding: "utf8",
     env: { ...process.env, npm_config_cache: cache },
   }));
+  const packed = Array.isArray(result) ? result[0] : result[pkg.name];
+  assert.ok(packed, `Missing packed metadata for ${pkg.name}`);
+  assert.equal(packed.name, pkg.name);
+  assert.equal(packed.version, pkg.version);
   assert.deepEqual(packed.files.map((file) => file.path).sort(), [ ...requiredFiles, "LICENSE", "README.md", "package.json" ].sort());
 } finally {
   rmSync(cache, { recursive: true, force: true });

@@ -40,7 +40,13 @@ describe("project delivery configuration", () => {
     expect(publish).toContain("node --input-type=commonjs -p");
     expect(publish).toContain(">> \"$GITHUB_OUTPUT\"");
     expect(publish).not.toContain("$(node -p");
-    expect((publish.match(/NPM_TOKEN/g) || [])).toHaveLength(1);
+    expect(publish).toContain("environment: npm");
+    expect(publish).toContain("if ! echo \"$output\" | grep -q \"E404\"; then");
+    expect(publish).not.toMatch(/NPM_TOKEN|NODE_AUTH_TOKEN/);
+    const [ validateJob, publishJob ] = publish.split("\n  publish:\n");
+    expect(validateJob).not.toContain("id-token: write");
+    expect(publishJob).toMatch(/permissions:\s*\n\s+contents: read\s*\n\s+id-token: write/);
+    expect(publishJob).toContain("npm publish --access public");
   });
 
   it("keeps the TypeDoc toolbar responsive without update prompts", () => {
